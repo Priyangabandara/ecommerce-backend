@@ -94,3 +94,4 @@ start_backend.py        # Server startup script
 
 ## 📝 License
 This project is part of the E-commerce Data Pipeline initiative.
+
