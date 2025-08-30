@@ -1,6 +1,6 @@
 language = "python3"
-run = "python replit_main.py"
-entrypoint = "replit_main.py"
+run = "python main.py"
+entrypoint = "main.py"
 
 [nix]
 channel = "stable-22_11"
