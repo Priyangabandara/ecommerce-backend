@@ -1,6 +1,6 @@
 language = "python3"
-run = "python main.py"
-entrypoint = "main.py"
+run = "python start_replit.py"
+entrypoint = "start_replit.py"
 
 [env]
 PYTHONPATH = "${PYTHONPATH}:${REPL_HOME}"
@@ -18,3 +18,4 @@ guessImports = true
 [languages.python3]
 pattern = "**/*.py"
 syntax = "python"
+
