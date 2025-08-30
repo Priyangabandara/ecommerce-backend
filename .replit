@@ -2,9 +2,6 @@ language = "python3"
 run = "python main.py"
 entrypoint = "main.py"
 
-[nix]
-channel = "stable-22_11"
-
 [env]
 PYTHONPATH = "${PYTHONPATH}:${REPL_HOME}"
 PORT = "8000"
@@ -21,7 +18,3 @@ guessImports = true
 [languages.python3]
 pattern = "**/*.py"
 syntax = "python"
-
-[deployment]
-run = ["sh", "-c", "python main.py"]
-deploymentTarget = "cloudrun"
