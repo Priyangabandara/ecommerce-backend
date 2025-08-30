@@ -51,6 +51,9 @@ orders_data, products_data, customers_data = generate_mock_data()
 
 class EcommerceAPI(BaseHTTPRequestHandler):
     def do_GET(self):
+        # Global variables for data modification
+        global orders_data, products_data, customers_data
+        
         # Parse URL and query parameters
         parsed_path = urllib.parse.urlparse(self.path)
         path = parsed_path.path
@@ -117,7 +120,6 @@ class EcommerceAPI(BaseHTTPRequestHandler):
                 "deployment": "Replit"
             }
         elif path == '/refresh':
-            global orders_data, products_data, customers_data
             orders_data, products_data, customers_data = generate_mock_data()
             response = {"message": "Data refreshed successfully", "timestamp": datetime.now().isoformat()}
         else:
