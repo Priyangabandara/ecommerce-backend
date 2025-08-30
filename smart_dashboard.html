@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Smart Data Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 8px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 15px;
+            color: white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .chart-title {
+            color: #2d3748;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .chart {
+            width: 100%;
+            height: 250px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .metrics-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .metric-label {
+            color: #4a5568;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .metric-delta {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .delta-positive {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .delta-negative {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #feb2b2;
+        }
+
+        @media (max-width: 1200px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .chart {
+                height: 200px;
+            }
+            .metric-value {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Smart Data Engineering Dashboard</h1>
+        </div>
+
+        <div class="metrics-panel">
+            <div class="chart-title" style="margin-bottom: 15px; color: #2d3748;">💰 Key Business Metrics</div>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="salesValue">$127,450</div>
+                    <div class="metric-label">Total Sales Value</div>
+                    <div class="metric-delta delta-positive" id="salesDelta">▲12.5%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="orderCount">1,847</div>
+                    <div class="metric-label">Orders Processed</div>
+                    <div class="metric-delta delta-positive" id="orderDelta">▲8.3%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="avgOrderValue">$69.12</div>
+                    <div class="metric-label">Average Order Value</div>
+                    <div class="metric-delta delta-positive" id="avgOrderDelta">▲3.8%</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-container">
+                <div class="chart-title">
+                    🚀 Pipeline Performance Matrix
+                </div>
+                <div class="chart" id="chart1"></div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">
+                    ⚡ System Health Monitor
+                </div>
+                <div class="chart" id="chart2"></div>
+            </div>
+        </div>
+
+        <div class="metrics-panel">
+            <div class="chart-title" style="margin-bottom: 15px; color: #2d3748;">📈 Real-Time System Metrics</div>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="healthValue">92.9%</div>
+                    <div class="metric-label">System Health Score</div>
+                    <div class="metric-delta delta-positive" id="healthDelta">▲2.9%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="throughputValue">13,470</div>
+                    <div class="metric-label">Data Velocity (rec/s)</div>
+                    <div class="metric-delta delta-positive" id="throughputDelta">▲3.47k</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="latencyValue">142ms</div>
+                    <div class="metric-label">Average Latency</div>
+                    <div class="metric-delta delta-negative" id="latencyDelta">▲8.2ms</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="errorRateValue">1.8%</div>
+                    <div class="metric-label">Error Rate</div>
+                    <div class="metric-delta delta-positive" id="errorDelta">▼0.5%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize charts
+        function initCharts() {
+            // Chart 1: Multi-Series Line Chart with Area
+            const chart1 = echarts.init(document.getElementById('chart1'));
+            
+            const option1 = {
+                backgroundColor: 'transparent',
+                title: {
+                    text: 'Pipeline Performance Over Time',
+                    textStyle: {
+                        color: '#2d3748',
+                        fontSize: 14,
+                        fontWeight: 'bold'
+                    },
+                    left: 'center',
+                    top: 5
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(255,255,255,0.95)',
+                    borderColor: '#667eea',
+                    borderWidth: 2,
+                    textStyle: {
+                        color: '#2d3748'
+                    },
+                    axisPointer: {
+                        type: 'cross',
+                        label: {
+                            backgroundColor: '#667eea'
+                        }
+                    }
+                },
+                legend: {
+                    data: ['System Uptime', 'Data Quality', 'Processing Efficiency', 'Business Impact'],
+                    textStyle: { 
+                        color: '#4a5568',
+                        fontSize: 10
+                    },
+                    top: 30,
+                    itemGap: 10
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    top: '20%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: ['Data Fetch', 'Enrichment', 'Validation', 'Storage', 'API Response', 'Monitoring'],
+                    axisLabel: {
+                        color: '#4a5568',
+                        fontSize: 10
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#e2e8f0'
+                        }
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    min: 70,
+                    max: 100,
+                    axisLabel: {
+                        color: '#4a5568',
+                        fontSize: 10,
+                        formatter: '{value}%'
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#e2e8f0'
+                        }
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#f7fafc',
+                            type: 'dashed'
+                        }
+                    }
+                },
+                series: [
+                    {
+                        name: 'System Uptime',
+                        type: 'line',
+                        smooth: true,
+                        lineStyle: {
+                            width: 3,
+                            color: '#667eea'
+                        },
+                        itemStyle: {
+                            color: '#667eea',
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        },
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0,
+                                y: 0,
+                                x2: 0,
+                                y2: 1,
+                                colorStops: [{
+                                    offset: 0, color: 'rgba(102, 126, 234, 0.3)'
+                                }, {
+                                    offset: 1, color: 'rgba(102, 126, 234, 0.05)'
+                                }]
+                            }
+                        },
+                        data: [85, 88, 92, 89, 94, 91]
+                    },
+                    {
+                        name: 'Data Quality',
+                        type: 'line',
+                        smooth: true,
+                        lineStyle: {
+                            width: 3,
+                            color: '#f56565'
+                        },
+                        itemStyle: {
+                            color: '#f56565',
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        },
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0,
+                                y: 0,
+                                x2: 0,
+                                y2: 1,
+                                colorStops: [{
+                                    offset: 0, color: 'rgba(245, 101, 101, 0.3)'
+                                }, {
+                                    offset: 1, color: 'rgba(245, 101, 101, 0.05)'
+                                }]
+                            }
+                        },
+                        data: [78, 82, 85, 87, 89, 86]
+                    },
+                    {
+                        name: 'Processing Efficiency',
+                        type: 'line',
+                        smooth: true,
+                        lineStyle: {
+                            width: 3,
+                            color: '#48bb78'
+                        },
+                        itemStyle: {
+                            color: '#48bb78',
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        },
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0,
+                                y: 0,
+                                x2: 0,
+                                y2: 1,
+                                colorStops: [{
+                                    offset: 0, color: 'rgba(72, 187, 120, 0.3)'
+                                }, {
+                                    offset: 1, color: 'rgba(72, 187, 120, 0.05)'
+                                }]
+                            }
+                        },
+                        data: [82, 85, 88, 90, 93, 89]
+                    },
+                    {
+                        name: 'Business Impact',
+                        type: 'line',
+                        smooth: true,
+                        lineStyle: {
+                            width: 3,
+                            color: '#ed8936'
+                        },
+                        itemStyle: {
+                            color: '#ed8936',
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        },
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0,
+                                y: 0,
+                                x2: 0,
+                                y2: 1,
+                                colorStops: [{
+                                    offset: 0, color: 'rgba(237, 137, 54, 0.3)'
+                                }, {
+                                    offset: 1, color: 'rgba(237, 137, 54, 0.05)'
+                                }]
+                            }
+                        },
+                        data: [75, 79, 83, 86, 88, 85]
+                    }
+                ]
+            };
+            
+            chart1.setOption(option1);
+
+            // Chart 2: Gauge Charts with Performance Metrics
+            const chart2 = echarts.init(document.getElementById('chart2'));
+            
+            const option2 = {
+                backgroundColor: 'transparent',
+                title: {
+                    text: 'System Performance Gauges',
+                    textStyle: {
+                        color: '#2d3748',
+                        fontSize: 14,
+                        fontWeight: 'bold'
+                    },
+                    left: 'center',
+                    top: 5
+                },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(255,255,255,0.95)',
+                    borderColor: '#48bb78',
+                    borderWidth: 2,
+                    textStyle: {
+                        color: '#2d3748'
+                    }
+                },
+                series: [
+                    {
+                        name: 'Pipeline Health',
+                        type: 'gauge',
+                        radius: '55%',
+                        center: ['25%', '50%'],
+                        startAngle: 180,
+                        endAngle: 0,
+                        min: 0,
+                        max: 100,
+                        splitNumber: 8,
+                        itemStyle: {
+                            color: '#48bb78'
+                        },
+                        progress: {
+                            show: true,
+                            roundCap: true,
+                            width: 15,
+                            itemStyle: {
+                                color: {
+                                    type: 'linear',
+                                    x: 0,
+                                    y: 0,
+                                    x2: 1,
+                                    y2: 0,
+                                    colorStops: [{
+                                        offset: 0, color: '#48bb78'
+                                    }, {
+                                        offset: 1, color: '#38a169'
+                                    }]
+                                }
+                            }
+                        },
+                        pointer: {
+                            icon: 'path://M2090.36389,615.30999 L2090.36389,615.30999 C2091.48372,615.30999 2092.40383,616.194028 2092.44859,617.312956 L2096.90698,728.755929 C2097.05155,732.369577 2094.2393,735.416212 2090.62566,735.56078 C2090.53845,735.564269 2090.45117,735.566014 2090.36389,735.566014 L2090.36389,735.566014 C2086.74736,735.566014 2083.81598,732.63463 2083.81598,729.018082 C2083.81598,728.932362 2083.81758,728.846523 2083.82078,728.760561 L2088.27876,617.312956 C2088.32352,616.194028 2089.24362,615.30999 2090.36389,615.30999 Z',
+                            length: '70%',
+                            width: 14,
+                            offsetCenter: [0, '5%']
+                        },
+                        axisLine: {
+                            roundCap: true,
+                            lineStyle: {
+                                width: 15,
+                                color: [[1, '#e2e8f0']]
+                            }
+                        },
+                        axisTick: {
+                            splitNumber: 2,
+                            lineStyle: {
+                                width: 2,
+                                color: '#4a5568'
+                            },
+                            length: 10,
+                            distanceFromCenter: 25
+                        },
+                        splitLine: {
+                            length: 15,
+                            lineStyle: {
+                                width: 3,
+                                color: '#4a5568'
+                            },
+                            distanceFromCenter: 25
+                        },
+                        axisLabel: {
+                            distanceFromCenter: 40,
+                            color: '#4a5568',
+                            fontSize: 9
+                        },
+                        title: {
+                            offsetCenter: [0, '25%'],
+                            fontSize: 12,
+                            color: '#2d3748',
+                            fontWeight: 'bold'
+                        },
+                        detail: {
+                            fontSize: 20,
+                            offsetCenter: [0, '0%'],
+                            valueAnimation: true,
+                            formatter: function (value) {
+                                return Math.round(value) + '%';
+                            },
+                            color: '#2d3748',
+                            fontWeight: 'bold'
+                        },
+                        data: [{
+                            value: 92.9,
+                            name: 'Pipeline Health'
+                        }]
+                    },
+                    {
+                        name: 'Data Quality',
+                        type: 'gauge',
+                        radius: '55%',
+                        center: ['75%', '50%'],
+                        startAngle: 180,
+                        endAngle: 0,
+                        min: 0,
+                        max: 100,
+                        splitNumber: 8,
+                        itemStyle: {
+                            color: '#f56565'
+                        },
+                        progress: {
+                            show: true,
+                            roundCap: true,
+                            width: 15,
+                            itemStyle: {
+                                color: {
+                                    type: 'linear',
+                                    x: 0,
+                                    y: 0,
+                                    x2: 1,
+                                    y2: 0,
+                                    colorStops: [{
+                                        offset: 0, color: '#f56565'
+                                    }, {
+                                        offset: 1, color: '#e53e3e'
+                                    }]
+                                }
+                            }
+                        },
+                        pointer: {
+                            icon: 'path://M2090.36389,615.30999 L2090.36389,615.30999 C2091.48372,615.30999 2092.40383,616.194028 2092.44859,617.312956 L2096.90698,728.755929 C2097.05155,732.369577 2094.2393,735.416212 2090.62566,735.56078 C2090.53845,735.564269 2090.45117,735.566014 2090.36389,615.30999 Z',
+                            length: '70%',
+                            width: 14,
+                            offsetCenter: [0, '5%']
+                        },
+                        axisLine: {
+                            roundCap: true,
+                            lineStyle: {
+                                width: 15,
+                                color: [[1, '#e2e8f0']]
+                            }
+                        },
+                        axisTick: {
+                            splitNumber: 2,
+                            lineStyle: {
+                                width: 2,
+                                color: '#4a5568'
+                            },
+                            length: 10,
+                            distanceFromCenter: 25
+                        },
+                        splitLine: {
+                            length: 15,
+                            lineStyle: {
+                                width: 3,
+                                color: '#4a5568'
+                            },
+                            distanceFromCenter: 25
+                        },
+                        axisLabel: {
+                            distanceFromCenter: 40,
+                            color: '#4a5568',
+                            fontSize: 9
+                        },
+                        title: {
+                            offsetCenter: [0, '25%'],
+                            fontSize: 12,
+                            color: '#2d3748',
+                            fontWeight: 'bold'
+                        },
+                        detail: {
+                            fontSize: 20,
+                            offsetCenter: [0, '0%'],
+                            valueAnimation: true,
+                            formatter: function (value) {
+                                return Math.round(value) + '%';
+                            },
+                            color: '#2d3748',
+                            fontWeight: 'bold'
+                        },
+                        data: [{
+                            value: 85.1,
+                            name: 'Data Quality'
+                        }]
+                    }
+                ]
+            };
+            
+            chart2.setOption(option2);
+
+            // Auto-resize charts
+            window.addEventListener('resize', function() {
+                chart1.resize();
+                chart2.resize();
+            });
+
+            // Update data periodically
+            setInterval(() => {
+                updateChartData(chart1, chart2);
+            }, 5000);
+        }
+
+        // Update chart data
+        function updateChartData(chart1, chart2) {
+            // Update Chart 1 with new data
+            const newData1 = [
+                [85 + Math.random() * 10, 88 + Math.random() * 10, 92 + Math.random() * 10, 89 + Math.random() * 10, 94 + Math.random() * 10, 91 + Math.random() * 10],
+                [78 + Math.random() * 10, 82 + Math.random() * 10, 85 + Math.random() * 10, 87 + Math.random() * 10, 89 + Math.random() * 10, 86 + Math.random() * 10],
+                [82 + Math.random() * 10, 85 + Math.random() * 10, 88 + Math.random() * 10, 90 + Math.random() * 10, 93 + Math.random() * 10, 89 + Math.random() * 10],
+                [75 + Math.random() * 10, 79 + Math.random() * 10, 83 + Math.random() * 10, 86 + Math.random() * 10, 88 + Math.random() * 10, 85 + Math.random() * 10]
+            ];
+
+            chart1.setOption({
+                series: [
+                    { data: newData1[0] },
+                    { data: newData1[1] },
+                    { data: newData1[2] },
+                    { data: newData1[3] }
+                ]
+            });
+
+            // Update Chart 2 with new gauge values
+            const newHealth = 85 + Math.random() * 15;
+            const newQuality = 80 + Math.random() * 15;
+
+            chart2.setOption({
+                series: [
+                    {
+                        data: [{
+                            value: newHealth,
+                            name: 'Pipeline Health'
+                        }]
+                    },
+                    {
+                        data: [{
+                            value: newQuality,
+                            name: 'Data Quality'
+                        }]
+                    }
+                ]
+            });
+
+            // Update metrics panel
+            updateMetrics();
+        }
+
+        // Update metrics panel
+        function updateMetrics() {
+            const health = (85 + Math.random() * 15).toFixed(1);
+            const throughput = Math.floor(8000 + Math.random() * 8000);
+            const latency = Math.floor(80 + Math.random() * 200);
+            const errorRate = (Math.random() * 3 + 0.5).toFixed(1);
+
+            document.getElementById('healthValue').textContent = health + '%';
+            document.getElementById('throughputValue').textContent = throughput.toLocaleString();
+            document.getElementById('latencyValue').textContent = latency + 'ms';
+            document.getElementById('errorRateValue').textContent = errorRate + '%';
+
+            // Update sales KPI metrics
+            const salesValue = Math.floor(100000 + Math.random() * 50000);
+            const orderCount = Math.floor(1500 + Math.random() * 500);
+            const avgOrderValue = (50 + Math.random() * 40).toFixed(2);
+
+            document.getElementById('salesValue').textContent = '$' + salesValue.toLocaleString();
+            document.getElementById('orderCount').textContent = orderCount.toLocaleString();
+            document.getElementById('avgOrderValue').textContent = '$' + avgOrderValue;
+
+            // Update deltas with realistic values
+            const healthDelta = (Math.random() * 6 - 3).toFixed(1);
+            const throughputDelta = (Math.random() * 8 - 4).toFixed(2);
+            const latencyDelta = (Math.random() * 20 - 10).toFixed(1);
+            const errorDelta = (Math.random() * 1 - 0.5).toFixed(1);
+
+            // Sales KPI deltas
+            const salesDelta = (Math.random() * 20 - 5).toFixed(1);
+            const orderDelta = (Math.random() * 15 - 5).toFixed(1);
+            const avgOrderDelta = (Math.random() * 10 - 3).toFixed(1);
+
+            document.getElementById('healthDelta').textContent = (healthDelta > 0 ? '▲' : '▼') + Math.abs(healthDelta) + '%';
+            document.getElementById('healthDelta').className = 'metric-delta ' + (healthDelta > 0 ? 'delta-positive' : 'delta-negative');
+
+            document.getElementById('throughputDelta').textContent = (throughputDelta > 0 ? '▲' : '▼') + Math.abs(throughputDelta) + 'k';
+            document.getElementById('throughputDelta').className = 'metric-delta ' + (throughputDelta > 0 ? 'delta-positive' : 'delta-negative');
+
+            document.getElementById('latencyDelta').textContent = (latencyDelta > 0 ? '▲' : '▼') + Math.abs(latencyDelta) + 'ms';
+            document.getElementById('latencyDelta').className = 'metric-delta ' + (latencyDelta > 0 ? 'delta-negative' : 'delta-positive');
+
+            document.getElementById('errorDelta').textContent = (errorDelta > 0 ? '▲' : '▼') + Math.abs(errorDelta) + '%';
+            document.getElementById('errorDelta').className = 'metric-delta ' + (errorDelta > 0 ? 'delta-negative' : 'delta-positive');
+
+            // Update sales KPI deltas
+            document.getElementById('salesDelta').textContent = (salesDelta > 0 ? '▲' : '▼') + Math.abs(salesDelta) + '%';
+            document.getElementById('salesDelta').className = 'metric-delta ' + (salesDelta > 0 ? 'delta-positive' : 'delta-negative');
+
+            document.getElementById('orderDelta').textContent = (orderDelta > 0 ? '▲' : '▼') + Math.abs(orderDelta) + '%';
+            document.getElementById('orderDelta').className = 'metric-delta ' + (orderDelta > 0 ? 'delta-positive' : 'delta-negative');
+
+            document.getElementById('avgOrderDelta').textContent = (avgOrderDelta > 0 ? '▲' : '▼') + Math.abs(avgOrderDelta) + '%';
+            document.getElementById('avgOrderDelta').className = 'metric-delta ' + (avgOrderDelta > 0 ? 'delta-positive' : 'delta-negative');
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+            
+            // Initial metrics update
+            updateMetrics();
+            
+            // Update metrics every 3 seconds
+            setInterval(updateMetrics, 3000);
+        });
+    </script>
+</body>
+</html>
