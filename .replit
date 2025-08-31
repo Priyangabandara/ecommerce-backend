@@ -1,6 +1,6 @@
 language = "python3"
-run = "python start_replit.py"
-entrypoint = "start_replit.py"
+run = "python main.py"
+entrypoint = "main.py"
 
 [env]
 PYTHONPATH = "${PYTHONPATH}:${REPL_HOME}"
