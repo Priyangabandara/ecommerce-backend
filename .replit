@@ -1,0 +1,21 @@
+language = "python3"
+run = "python main.py"
+entrypoint = "main.py"
+
+[env]
+PYTHONPATH = "${PYTHONPATH}:${REPL_HOME}"
+PORT = "8000"
+PYTHONUNBUFFERED = "1"
+
+[packager]
+language = "python3"
+ignoredPackages = ["unit_tests", "__pycache__"]
+
+[packager.features]
+packageSearch = true
+guessImports = true
+
+[languages.python3]
+pattern = "**/*.py"
+syntax = "python"
+
